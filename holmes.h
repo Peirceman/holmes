@@ -7,13 +7,13 @@
 #define HOLMES_PRELUDE                                                                                            \
         holmes_top_deferer++;                                                                                     \
         holmes_return_addresses[holmes_top_deferer] = __builtin_extract_return_addr(__builtin_return_address(0)); \
-        void *holmes_return_adress_adress = (void *)(((uintptr_t)__builtin_frame_address(0)) + 8);                \
-        asm goto ("leaq %l[holmes_after_wrapped](%%rip), %%rax\n\t"                                               \
-                  "movq %%rax, (%[return_adress_adress])"                                                         \
-                  :                                                                                               \
-                  : [return_adress_adress] "r" (holmes_return_adress_adress)                                      \
-                  : "rax"                                                                                         \
-                  : holmes_after_wrapped);                                                                        \
+        void *holmes_return_address_address = (void *)(((uintptr_t)__builtin_frame_address(0)) + 8);              \
+        asm volatile ("leaq %l[holmes_after_wrapped](%%rip), %%rax\n\t"                                           \
+                      "movq %%rax, (%[return_address_address])"                                                   \
+                      : "=m" (*(uintptr_t*)holmes_return_address_address)                                         \
+                      : [return_address_address] "r" (holmes_return_address_address)                              \
+                      : "rax"                                                                                     \
+                      : holmes_after_wrapped);                                                                    \
         goto holmes_body;                                                                                         \
     holmes_after_wrapped:                                                                                         \
         asm volatile ("movq %%rax, -16(%%rsp)\n\t"                                                                \
