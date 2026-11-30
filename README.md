@@ -1,15 +1,30 @@
 # Holmes
 
-a simple defering library in C.
+a simple defering library in C. Only in gcc (and kind of in clang) because msvc doesn't allow me to do what
+I need and `__builtin_frame_pointer` works differently in gcc and clang.
 
 ## usage
-See [example.c](/example.c) for a full example.  
-As i wanted to keep this library simple, there are only two macros.
-To use defers in a function, add `HOLMES_PRELUDE;` as the first statement in your function. I would have preferred not
-neading this prelude but sadly there is no way around it. Next, just use `HOLMES_DEFER(function_pointer, argument)`
-in your function. `void function(void *argument)` is the correct declaration for the arguments to
-the defer macro. The defers are put onto a stack and called in reverse order of defering (like in go).
-
+See [example_gcc.c](/example_gcc.c) and [example_gcc_clang.c](/example_gcc_clang.c) for full examples.  
+As i wanted to keep this library simple, there are only two macros. The defer macro goes
+`HOLMES_DEFER(function_pointer, argument)` in your function. `void function(void *argument)`
+is the correct declaration for the arguments to the defer macro. The defers are put onto a stack
+and called in reverse order of defering (like in go).  
+The other macro changes, depending on which compiler you use.
+ - **gcc**: add `HOLMES_PRELUDE;` as the first statement in your function. I would have preferred not
+    neading this prelude but sadly there is no way around it
+ - **gcc** and **clang**: replace your function definition by `HOLMES_WRAP(return_type, name, args)`.
+    for example:
+    ```c
+    static int sum(int a, int b) {
+        return a + b;
+    }
+    ```
+    becomes
+    ```c
+    static HOLMES_WRAP(int, square, (int a, int b)) {
+        return a + b;
+    }
+    ```
 ## limitations
 This part provides an overview of all the limitations, see [technical info](#technical%20info)
 for the background on how this library works and use your brain to connect the dots.  
@@ -51,4 +66,5 @@ use `return` in your function. The second part gets called after the function ha
 does the real parts while trying to save the return value. Basically it puts the registers with the
 result in them onto the stack and then calls `holmes_defer_ender` before getting those registers back. 
 Finally it goes to the return adress. The macro `HOLMES_DEFER` just adds the function pointer and the
-associated argument into the global tables.
+associated argument into the global tables.  
+`HOLMES_WRAP` works in exactly the same way, but the assembly is defined in a wrapper function.

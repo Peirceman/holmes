@@ -5,8 +5,23 @@ void deferable(void *arg) {
     printf("defer: %d\n", *(int*)&arg);
 }
 
-double test1 (int a, int b, int c, float d, int e, int f, int g) {
-    HOLMES_PRELUDE;
+HOLMES_WRAP(double, test1, (int a)) {
+    int local = a;
+    printf("a = %d\n", a);
+    printf("test1: %d\n", local);
+    local++;
+
+    HOLMES_DEFER(&deferable, *(void**)&local);
+    HOLMES_DEFER(&deferable, *(void**)&local);
+
+    local++;
+    printf("test1: %d\n", local);
+    printf("a = %d\n", a);
+
+    return local;
+}
+
+HOLMES_WRAP(double, test2, (int a, int b, int c, float d, int e, int f, int g)) {
     int local = a;
     printf("a = %d\n", a);
     printf("b = %d\n", b);
@@ -15,14 +30,16 @@ double test1 (int a, int b, int c, float d, int e, int f, int g) {
     printf("e = %d\n", e);
     printf("f = %d\n", f);
     printf("g = %d\n", g);
-    printf("test1: %d\n", local);
+    printf("test2: %d\n", local);
     local++;
+
+    local = (int) test1(local);
 
     HOLMES_DEFER(&deferable, *(void**)&local);
     HOLMES_DEFER(&deferable, *(void**)&local);
 
     local++;
-    printf("test1: %d\n", local);
+    printf("test2: %d\n", local);
     printf("a = %d\n", a);
     printf("b = %d\n", b);
     printf("c = %d\n", c);
@@ -35,7 +52,7 @@ double test1 (int a, int b, int c, float d, int e, int f, int g) {
 }
 
 int main(void) {
-    double result = test1(67, 2, 3, 0.4f, 55, 6, 10);
+    double result = test2(67, 2, 3, 0.4f, 55, 6, 10);
     printf("result = %f\n", result);
     return 0;
 }
