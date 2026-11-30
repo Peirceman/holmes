@@ -26,7 +26,7 @@ The other macro changes, depending on which compiler you use.
     }
     ```
 ## limitations
-This part provides an overview of all the limitations, see [technical info](#technical%20info)
+This part provides an overview of all the limitations, see [technical info](#technical-info)
 for the background on how this library works and use your brain to connect the dots.  
 1. **lifetimes**: this library calls the deferred functions after the stack has been cleaned up, so no
    local variables exist at the time of the defer. Obviously the argument is copied, but if you provide
